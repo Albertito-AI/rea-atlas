@@ -7,7 +7,7 @@
   },
   "overrides": {
     "skills": {
-      "tar": "8.0.0"
+      "tar": "8.0.2"
     }
   }
 }
