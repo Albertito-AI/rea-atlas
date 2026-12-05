@@ -44,5 +44,17 @@ jobs:
         run: npm run licenses:check
       - name: Test the domain and public contracts
         run: node node_modules/vitest/vitest.mjs run --project domain
+      - name: Test release safeguards and fork workflow conditions
+        run: >-
+          npm run test:focused --
+          tests/boundary/filesystem/releaseProposal.test.ts
+          tests/boundary/filesystem/ciChangeScope.test.ts
+          tests/boundary/filesystem/releaseWorkflow.test.ts
+          tests/boundary/filesystem/releaseCheckpoint.test.ts
+          tests/boundary/filesystem/releaseNotes.test.ts
+          tests/boundary/filesystem/releaseRecovery.test.ts
+          tests/boundary/filesystem/prReadiness.test.ts
+          tests/boundary/filesystem/thirdPartyInventory.test.ts
+          tests/conformance/releaseConfiguration.test.ts
       - name: Check dependency advisories
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=low

@@ -108,7 +108,9 @@ it("keeps main pushes proposal-only and gates merged-release automation", async 
     branches: ["main"],
   });
   const proposal = workflow.jobs["release-proposal"];
-  expect(proposal.if).toBe("github.event_name == 'push'");
+  expect(proposal.if).toBe(
+    "${{ github.repository == 'morluto/rea' && (github.event_name == 'push') }}",
+  );
   const controller = proposal.steps.find((step) =>
     step.run?.includes("scripts/release-proposal.mjs"),
   );
@@ -134,15 +136,19 @@ it("keeps main pushes proposal-only and gates merged-release automation", async 
   expect(proposal.steps[0]?.run).toContain("rea:release-notes-finalized");
   expect(proposal.steps[0]?.run).toContain("--paginate");
   const merged = workflow.jobs["merged-release"];
-  expect(merged.if).toContain("github.event.pull_request.merged == true");
-  expect(merged.if).toContain("github.repository");
-  expect(merged.if).toContain("release-please--branches--main--");
+  expect(merged.if).toBe(
+    "${{ github.repository == 'morluto/rea' && (" +
+      "github.event_name == 'pull_request' && " +
+      "github.event.pull_request.merged == true && " +
+      "github.event.pull_request.head.repo.full_name == github.repository && " +
+      "startsWith(github.event.pull_request.head.ref, 'release-please--branches--main--')) }}",
+  );
   expect(merged.outputs).toEqual({
     release_created: "${{ steps.release.outputs.release_created }}",
     sha: "${{ steps.release.outputs.sha }}",
   });
   expect(workflow.jobs["release-please"].if).toBe(
-    "github.event_name == 'workflow_dispatch'",
+    "${{ github.repository == 'morluto/rea' && (github.event_name == 'workflow_dispatch') }}",
   );
   expect(workflow.concurrency.group).toBe(
     "release-${{ inputs.release_branch || github.event.pull_request.merge_commit_sha || github.ref_name }}",
@@ -855,7 +861,9 @@ it("routes website verification through the central PR policy", async () => {
       ),
     );
   expect(ci.jobs.website.uses).toBe("./.github/workflows/website-check.yml");
-  expect(ci.jobs.website.if).toBe("needs.changes.outputs.website == 'true'");
+  expect(ci.jobs.website.if).toBe(
+    "${{ github.repository == 'morluto/rea' && (needs.changes.outputs.website == 'true') }}",
+  );
 });
 
 // The rehearsal executes the retained archive on a new read-only runner; the

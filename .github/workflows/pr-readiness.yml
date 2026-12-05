@@ -1,17 +1,10 @@
 name: PR readiness
 
 on:
-  pull_request_target:
-    branches: [main, "release/*"]
-    types:
-      [
-        opened,
-        edited,
-        synchronize,
-        reopened,
-        ready_for_review,
-        converted_to_draft,
-      ]
+  # This retained administrative job is upstream-only. GitHub's default public
+  # repository policy blocks pull_request_target before the repository guard is
+  # evaluated. Keep the trusted manual entry point; fork CI runs separately.
+  # https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target
   workflow_dispatch:
     inputs:
       pull_request_number:
