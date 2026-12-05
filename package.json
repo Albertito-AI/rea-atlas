@@ -413,7 +413,7 @@
   "overrides": {
     "@electron/asar": {
       "glob": "14.0.6",
-      "minimatch@^10": "11.0.8"
+      "minimatch@^10": "11.0.10"
     },
     "typed-rest-client": {
       "qs": "6.16.1"
@@ -422,16 +422,16 @@
       "vite": "6.4.5"
     },
     "@google-automations/git-file-utils": {
-      "minimatch@^10": "11.0.8"
+      "minimatch@^10": "11.0.10"
     },
     "@stryker-mutator/core": {
-      "minimatch@^10": "11.0.8"
+      "minimatch@^10": "11.0.10"
     },
     "frida": {
-      "minimatch@^10": "11.0.8"
+      "minimatch@^10": "11.0.10"
     },
     "glob@14.0.6": {
-      "minimatch": "11.0.8"
+      "minimatch": "11.0.10"
     }
   },
   "devDependencies": {

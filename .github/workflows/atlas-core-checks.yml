@@ -1,0 +1,48 @@
+name: Atlas core checks
+
+# The upstream workflows deliberately run only in morluto/rea. This bounded
+# fork gate checks the shared core without provisioning external RE providers.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atlas-core-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    if: github.repository == 'Albertito-AI/rea-atlas'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      HUSKY: "0"
+      TURBO_CACHE: "local:rw"
+      TURBO_TELEMETRY_DISABLED: "1"
+      GOMAXPROCS: "2"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install the locked dependencies without optional native hooks
+        run: npm ci --ignore-scripts --no-fund
+      - name: Apply the repository-owned dependency preparation
+        run: node scripts/prepare.mjs
+      - name: Check types and lint
+        run: npm run check:fast
+      - name: Verify dependency inventories and preserved notices
+        run: npm run licenses:check
+      - name: Test the domain and public contracts
+        run: node node_modules/vitest/vitest.mjs run --project domain
+      - name: Check dependency advisories
+        run: npm audit --audit-level=high
