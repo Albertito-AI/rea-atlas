@@ -510,16 +510,23 @@ describe("Live PR-head coverage failures", () => {
 const readWorkflow = async () =>
   z
     .object({
-      on: z.object({
-        pull_request_target: z.object({
-          branches: z.array(z.string()),
-          types: z.array(z.string()),
-        }),
-        workflow_dispatch: z.unknown(),
-      }),
+      on: z
+        .object({
+          workflow_dispatch: z.object({
+            inputs: z.object({
+              pull_request_number: z.object({
+                description: z.string(),
+                required: z.boolean(),
+                type: z.string(),
+              }),
+            }),
+          }),
+        })
+        .strict(),
       permissions: z.record(z.string(), z.string()),
       jobs: z.object({
         readiness: z.object({
+          if: z.string(),
           permissions: z.record(z.string(), z.string()),
           steps: z.array(
             z.object({
@@ -546,21 +553,16 @@ const readWorkflow = async () =>
       ),
     );
 
-it("executes the production workflow step with trusted code and status-only write authority", async () => {
+it("keeps the upstream readiness check manual with trusted code and status-only write authority", async () => {
   const workflow = await readWorkflow();
-  expect(workflow.on.pull_request_target.branches).toEqual([
-    "main",
-    "release/*",
-  ]);
-  expect(workflow.on.pull_request_target.types).toEqual(
-    expect.arrayContaining([
-      "opened",
-      "edited",
-      "synchronize",
-      "reopened",
-      "ready_for_review",
-      "converted_to_draft",
-    ]),
+  expect(Object.keys(workflow.on)).toEqual(["workflow_dispatch"]);
+  expect(workflow.on.workflow_dispatch.inputs.pull_request_number).toEqual({
+    description: "Open PR to recheck",
+    required: true,
+    type: "string",
+  });
+  expect(workflow.jobs.readiness.if).toBe(
+    "${{ github.repository == 'morluto/rea' }}",
   );
   expect(workflow.permissions).toEqual({});
   expect(workflow.jobs.readiness.permissions).toEqual({

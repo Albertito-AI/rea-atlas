@@ -53,6 +53,7 @@ jobs:
           tests/boundary/filesystem/releaseCheckpoint.test.ts
           tests/boundary/filesystem/releaseNotes.test.ts
           tests/boundary/filesystem/releaseRecovery.test.ts
+          tests/boundary/filesystem/prReadiness.test.ts
           tests/boundary/filesystem/thirdPartyInventory.test.ts
           tests/conformance/releaseConfiguration.test.ts
       - name: Check dependency advisories
