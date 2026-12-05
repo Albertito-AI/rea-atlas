@@ -140,7 +140,9 @@ describe("Frida tool contracts", () => {
       }
     }
   });
+});
 
+describe("Frida operation metadata and remote addresses", () => {
   it("publishes the Frida device, process, and session operations", () => {
     expect(TOOL_CONTRACTS.map(({ name }) => name)).toEqual(
       expect.arrayContaining([
