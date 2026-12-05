@@ -25,6 +25,7 @@ const execute = promisify(execFile);
 const require = createRequire(import.meta.url);
 let upstream: typeof import("release-please");
 let githubRuntime: typeof import("release-please/build/src/github.js");
+let githubApiRuntime: typeof import("release-please/build/src/github-api.js");
 const baseline = "a".repeat(40);
 const latest = "b".repeat(40);
 const silent = {
@@ -48,6 +49,7 @@ it("reports an HTTP status when a release proposal error has no message", () => 
 beforeAll(async () => {
   upstream = await import("release-please");
   githubRuntime = require("release-please/build/src/github.js");
+  githubApiRuntime = require("release-please/build/src/github-api.js");
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -65,11 +67,15 @@ it("preserves the existing overflow notes if their replacement fails", async () 
   const createNewBranch = vi.fn();
   const forkBranch = vi.fn();
   const github = {
-    repository: { owner: "fixture", repo: "rea" },
-    getBranchSha: vi.fn().mockResolvedValue("existing-branch"),
-    createNewBranch,
-    forkBranch,
-    octokit: { repos: { getContent, createOrUpdateFileContents: write } },
+    gitHubApi: {
+      createFileOnNewBranch:
+        githubApiRuntime.GitHubApi.prototype.createFileOnNewBranch,
+      repository: { owner: "fixture", repo: "rea" },
+      getBranchSha: vi.fn().mockResolvedValue("existing-branch"),
+      createNewBranch,
+      forkBranch,
+      octokit: { repos: { getContent, createOrUpdateFileContents: write } },
+    },
   } as unknown as Awaited<ReturnType<typeof upstream.GitHub.create>>;
   const update = () =>
     upstream.GitHub.prototype.createFileOnNewBranch.call(
@@ -82,6 +88,12 @@ it("preserves the existing overflow notes if their replacement fails", async () 
   await expect(update()).rejects.toThrow("upload failed");
   expect(forkBranch).not.toHaveBeenCalled();
   expect(createNewBranch).not.toHaveBeenCalled();
+  expect(getContent).toHaveBeenCalledWith({
+    owner: "fixture",
+    repo: "rea",
+    path: "release-notes.md",
+    ref: "notes",
+  });
   await expect(update()).resolves.toBe("https://example.test/notes");
   expect(write).toHaveBeenLastCalledWith(
     expect.objectContaining({
@@ -98,20 +110,24 @@ it("creates overflow notes on a new branch without requiring an existing file", 
   });
   const createNewBranch = vi.fn();
   const github = {
-    repository: { owner: "fixture", repo: "rea" },
-    getBranchSha: vi
-      .fn()
-      .mockResolvedValueOnce(undefined)
-      .mockResolvedValueOnce("base-sha"),
-    createNewBranch,
-    octokit: {
-      repos: {
-        getContent: vi
-          .fn()
-          .mockRejectedValue(
-            Object.assign(new Error("missing"), { status: 404 }),
-          ),
-        createOrUpdateFileContents: write,
+    gitHubApi: {
+      createFileOnNewBranch:
+        githubApiRuntime.GitHubApi.prototype.createFileOnNewBranch,
+      repository: { owner: "fixture", repo: "rea" },
+      getBranchSha: vi
+        .fn()
+        .mockResolvedValueOnce(undefined)
+        .mockResolvedValueOnce("base-sha"),
+      createNewBranch,
+      octokit: {
+        repos: {
+          getContent: vi
+            .fn()
+            .mockRejectedValue(
+              Object.assign(new Error("missing"), { status: 404 }),
+            ),
+          createOrUpdateFileContents: write,
+        },
       },
     },
   } as unknown as Awaited<ReturnType<typeof upstream.GitHub.create>>;
@@ -128,6 +144,46 @@ it("creates overflow notes on a new branch without requiring an existing file", 
   expect(write).toHaveBeenCalledWith(
     expect.not.objectContaining({ sha: expect.anything() }),
   );
+});
+
+it.each([
+  {
+    name: "lookup failure",
+    error: Object.assign(new Error("denied"), { status: 403 }),
+  },
+  { name: "directory", data: [] },
+  { name: "symbolic link", data: { type: "symlink", sha: "link-sha" } },
+  { name: "missing file SHA", data: { type: "file" } },
+])("does not write notes after $name", async ({ error, data }) => {
+  const write = vi.fn();
+  const createNewBranch = vi.fn();
+  const forkBranch = vi.fn();
+  const getContent = error
+    ? vi.fn().mockRejectedValue(error)
+    : vi.fn().mockResolvedValue({ data });
+  const github = {
+    gitHubApi: {
+      createFileOnNewBranch:
+        githubApiRuntime.GitHubApi.prototype.createFileOnNewBranch,
+      repository: { owner: "fixture", repo: "rea" },
+      getBranchSha: vi.fn().mockResolvedValue("existing-branch"),
+      createNewBranch,
+      forkBranch,
+      octokit: { repos: { getContent, createOrUpdateFileContents: write } },
+    },
+  } as unknown as Awaited<ReturnType<typeof upstream.GitHub.create>>;
+  await expect(
+    upstream.GitHub.prototype.createFileOnNewBranch.call(
+      github,
+      "release-notes.md",
+      "Notes: café",
+      "notes",
+      "main",
+    ),
+  ).rejects.toThrow(error?.message ?? "Expected a file");
+  expect(write).not.toHaveBeenCalled();
+  expect(createNewBranch).not.toHaveBeenCalled();
+  expect(forkBranch).not.toHaveBeenCalled();
 });
 
 function respond(value: unknown, status = 200) {
@@ -887,11 +943,52 @@ it.each([
       "10",
       "10",
     ]);
-    expect(fixture.pages[1]).toEqual(fixture.pages[2]);
+    expect(fixture.pages[2]).toEqual({
+      ...fixture.pages[1],
+      num: status === 502 ? 5 : 10,
+    });
     expect(fixture.historyQueries[1]).toBe(fixture.historyQueries[2]);
     expect(sleep.mock.calls).toEqual([[1000]]);
   },
 );
+
+it("retains every commit when HTTP 502 retries shrink history batches", async () => {
+  const sleep = vi
+    .spyOn(githubRuntime, "sleepInMs")
+    .mockResolvedValue(undefined);
+  const commits = Array.from({ length: 11 }, (_, index) => ({
+    sha: index.toString(16).padStart(40, "0"),
+    message: `fix: unreleased change ${index}`,
+    files: ["src/change.ts"],
+  }));
+  commits.push({ sha: baseline, message: "chore: release 6.7.0", files: [] });
+  const fixture = await releaseFixture({
+    commits,
+    historyFailures: Array.from({ length: 5 }, () => ({
+      errors: [internalError],
+      status: 502,
+    })),
+  });
+  const candidates = await fixture.manifest.buildPullRequests();
+  expect(candidates).toHaveLength(1);
+  const body = candidates[0]?.body.toString();
+  for (let index = 0; index < 11; index++) {
+    expect(
+      body?.match(new RegExp(`unreleased change ${index}\\b`, "gu")),
+    ).toHaveLength(1);
+  }
+  expect(fixture.pages.map(({ cursor, num }) => [cursor, num])).toEqual([
+    [undefined, 10],
+    [undefined, 5],
+    [undefined, 2],
+    [undefined, 1],
+    [undefined, 1],
+    [undefined, 1],
+    ["1", 10],
+    ["11", 10],
+  ]);
+  expect(sleep.mock.calls).toEqual([[1000], [2000], [4000], [8000], [16000]]);
+});
 
 it("does not retry canonical internal errors outside commit-history reads", async () => {
   const sleep = vi
@@ -1028,9 +1125,9 @@ const releasePatchFixture = async () => {
     require.resolve("release-please/package.json"),
   );
   const source = fileURLToPath(new URL("../../../", import.meta.url));
-  const patchPath = join(project, "patches/release-please+17.3.0.patch");
+  const patchPath = join(project, "patches/release-please+17.12.0.patch");
   const patch = await readFile(
-    join(source, "patches/release-please+17.3.0.patch"),
+    join(source, "patches/release-please+17.12.0.patch"),
     "utf8",
   );
   const members = [...patch.matchAll(/^\+\+\+ b\/(.+)$/gmu)].map((match) => {
@@ -1116,7 +1213,7 @@ it("rejects a different dependency version before patching", async () => {
     JSON.stringify({ version: "17.4.0" }),
   );
   await expect(applyReleasePleasePatch(fixture)).rejects.toThrow(
-    "requires release-please 17.3.0",
+    "requires release-please 17.12.0",
   );
 });
 

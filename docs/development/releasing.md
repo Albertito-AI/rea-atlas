@@ -99,8 +99,9 @@ the optional manual path below. It retains explicit prepare and publish phases.
 
 Automatic main proposals and manual checkpoint preparation use
 `scripts/release-proposal.mjs` with the pinned release-please dependency.
-The controller applies `patches/release-please+17.3.0.patch` only when invoked;
-normal dependency installation and published-package installation do not apply it.
+Dependency preparation and the controller apply
+`patches/release-please+17.12.0.patch` idempotently when the pinned development
+dependency is installed. Published runtime-only installations omit that dependency.
 The patch avoids commit-file backfills, associated PR file lists and path splitting
 for a single root Node package with the default changelog, default or
 always-bump-minor versioning, no path exclusions and no explicit plugins. Other
@@ -118,6 +119,8 @@ stops preparation before proposal writes. The controller does not restart propos
 creation or retry mutations. An internal GraphQL error does not establish API
 quota exhaustion or prove that query size caused the failure. Publication
 continues through the pinned release-please action.
+HTTP 502 retries retain the upstream reduction in page size while preserving the
+cursor; internal GraphQL retries keep the requested page size.
 
 A nonzero manifest version must resolve to a GitHub release or tag before
 proposal history is collected. If publication has not created that boundary
