@@ -1,0 +1,9 @@
+{
+  "project": "rea-atlas",
+  "sources": [
+    "THIRD_PARTY_NOTICES.md",
+    "DISCLAIMER.md",
+    ".github/pull_request_template.md"
+  ],
+  "sample_query": "review evidence"
+}
