@@ -411,6 +411,9 @@
     "zod": "4.6.6"
   },
   "overrides": {
+    "css-select@5.2.2": {
+      "css-what": "8.1.0"
+    },
     "@electron/asar": {
       "glob": "14.0.6",
       "minimatch@^10": "11.0.10"
