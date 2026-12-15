@@ -1125,9 +1125,9 @@ const releasePatchFixture = async () => {
     require.resolve("release-please/package.json"),
   );
   const source = fileURLToPath(new URL("../../../", import.meta.url));
-  const patchPath = join(project, "patches/release-please+17.12.0.patch");
+  const patchPath = join(project, "patches/release-please+17.12.1.patch");
   const patch = await readFile(
-    join(source, "patches/release-please+17.12.0.patch"),
+    join(source, "patches/release-please+17.12.1.patch"),
     "utf8",
   );
   const members = [...patch.matchAll(/^\+\+\+ b\/(.+)$/gmu)].map((match) => {
@@ -1206,16 +1206,16 @@ it("applies the private dependency patch with protected Git paths and is idempot
   expect(await fixture.contents()).toEqual(patched);
 });
 
-it("rejects a different dependency version before patching", async () => {
-  const fixture = await createTestTempDirectory("rea-release-patch-");
-  await writeFile(
-    join(fixture, "package.json"),
-    JSON.stringify({ version: "17.4.0" }),
-  );
-  await expect(applyReleasePleasePatch(fixture)).rejects.toThrow(
-    "requires release-please 17.12.0",
-  );
-});
+it.each(["17.4.0", "17.12.0"])(
+  "rejects release-please %s before patching",
+  async (version) => {
+    const fixture = await createTestTempDirectory("rea-release-patch-");
+    await writeFile(join(fixture, "package.json"), JSON.stringify({ version }));
+    await expect(applyReleasePleasePatch(fixture)).rejects.toThrow(
+      "requires release-please 17.12.1",
+    );
+  },
+);
 
 it.each(["partial", "mismatched"])(
   "rejects a %s private dependency patch without changing its files",
