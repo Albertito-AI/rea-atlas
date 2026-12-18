@@ -100,7 +100,7 @@ the optional manual path below. It retains explicit prepare and publish phases.
 Automatic main proposals and manual checkpoint preparation use
 `scripts/release-proposal.mjs` with the pinned release-please dependency.
 Dependency preparation and the controller apply
-`patches/release-please+17.12.0.patch` idempotently when the pinned development
+`patches/release-please+17.12.1.patch` idempotently when the pinned development
 dependency is installed. Published runtime-only installations omit that dependency.
 The patch avoids commit-file backfills, associated PR file lists and path splitting
 for a single root Node package with the default changelog, default or
