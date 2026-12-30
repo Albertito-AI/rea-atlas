@@ -168,16 +168,17 @@ it("preserves OpenStep __proto__ keys and duplicate assignment semantics", () =>
   expect(Object.getPrototypeOf(nested)).toBe(Object.prototype);
 });
 
-it("preserves OpenStep compound keys that coerce to __proto__", () => {
-  // `obj[key]` coerces an array key to its comma-joined string.
-  expect(
-    parseXmlPropertyList(
-      '{ (__proto__) = a; (("__proto__")) = b; ("__pro", "to__") = c; ' +
-        "list = (__proto__); }",
-    ),
-  ).toEqual({
-    value: { ["__proto__"]: "b", "__pro,to__": "c", list: ["__proto__"] },
-  });
+it.each([
+  "{ (__proto__) = a; }",
+  '{ (("__proto__")) = b; }',
+  '{ ("__pro", "to__") = c; }',
+  "{ (compound, key) = x; { nested = key; } = y; }",
+  "{ { nested = key; } = y; }",
+  "{ <01ff> = data; }",
+])("rejects non-string OpenStep dictionary keys in %s", (text) => {
+  const message = "Invalid plist dictionary key of type object";
+  expect(() => parse(text)).toThrow(message);
+  expect(() => parseXmlPropertyList(text)).toThrow(message);
 });
 
 /** The single-member chain of a nested dictionary, down to its deepest value. */
@@ -357,9 +358,9 @@ describe("OpenStep plist owned depth", () => {
   it.each([
     "(x, y,)",
     "{ key = x next = (y,); }",
-    "{ (compound, key) = x; { nested = key; } = y; }",
+    '{ "compound,key" = x; nested = { key = y; }; }',
     "{ key = (); next = {}; }",
-  ])("preserves pinned separator and compound-key semantics for %s", (text) => {
+  ])("preserves pinned separators and string keys for %s", (text) => {
     expect(parseXmlPropertyList(text)).toEqual({
       value: parse(text),
     });

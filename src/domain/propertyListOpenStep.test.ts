@@ -12,7 +12,7 @@ it.each([
   "{ bytes = (<ffzz0>, <0>, <a b c d>, <>); }",
   '/* header */ ("//text", "/*text*/", /* before */ value, // after\n)',
   "{ first = x second = y; third = (a, b,); }",
-  "{ (one, two) = array; { nested = key; } = object; <01ff> = data; }",
+  '{ "one,two" = (one, two); nested = { key = object; }; data = <01ff>; }',
   "{} /* unterminated",
   "() ((((((((((",
 ])("preserves pinned lexical and container values for %s", (text) => {
@@ -49,7 +49,7 @@ const containerRefusals = [
   ["{key = x,", containerRefusal("unexpected_character", 8)],
   ["{ /* unterminated", containerRefusal("unterminated_block_comment", 2)],
   ["(x, /* unterminated", containerRefusal("unterminated_block_comment", 4)],
-  ["{ { toString = text; } @", containerRefusal("expected_equals", 23)],
+  ['{ "quoted key" @', containerRefusal("expected_equals", 15)],
 ] as const;
 
 it.each(containerRefusals)(
@@ -69,8 +69,13 @@ it.each([
   '{ key = "escape\\',
   "{ key = <01",
   "{ { toString = text; } = value; }",
+  "{ { toString = text; } @",
+  "{ (one, two) = array; { nested = key; } = object; <01ff> = data; }",
+  "{ nested = { <01ff> = data; }; }",
+  "{ () = empty; }",
+  "{ {} = empty; }",
 ])(
-  "keeps the pinned scalar decoder's diagnosis for %s before a deep suffix",
+  "keeps the pinned decoder's diagnosis for %s before a deep suffix",
   (prefix) => {
     for (const text of [prefix, prefix + "(".repeat(130)]) {
       const pinned = syntaxFailure(() => parseOpenStep(text));
@@ -82,9 +87,9 @@ it.each([
   },
 );
 
-it("retains every compound-coerced dictionary key with last assignment winning", () => {
+it("retains own string keys with last assignment winning", () => {
   const value = decodeOpenStepPropertyList(
-    '{ (__proto__) = first; (("__proto__")) = last; nested = { __proto__ = { x = y; }; }; constructor = text; }',
+    '{ __proto__ = first; "__proto__" = last; nested = { __proto__ = { x = y; }; }; constructor = text; }',
   ) as Record<string, unknown>;
   expect(Object.getOwnPropertyDescriptor(value, "__proto__")?.value).toBe(
     "last",
@@ -102,7 +107,10 @@ it("retains every compound-coerced dictionary key with last assignment winning",
 
 it("bounds compound keys and later siblings at their owning parse", () => {
   const deep = "(".repeat(30_000) + "x" + ")".repeat(30_000);
-  for (const source of [`((x),${deep})`, `{(key)=${deep};}`, `{${deep}=x;}`])
+  expect(() => decodeOpenStepPropertyList(`{(key)=${deep};}`)).toThrow(
+    "Invalid plist dictionary key of type object",
+  );
+  for (const source of [`((x),${deep})`, `{key=${deep};}`, `{${deep}=x;}`])
     expect(() => decodeOpenStepPropertyList(source)).toThrow(
       /128 nesting levels/iu,
     );
