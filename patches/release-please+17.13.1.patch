@@ -162,7 +162,7 @@
  }
 --- a/build/src/manifest.js
 +++ b/build/src/manifest.js
-@@ -250,6 +250,14 @@
+@@ -258,6 +258,14 @@
                  releasesFound++;
              }
          }
@@ -177,7 +177,7 @@
          const needsBootstrap = releasesFound < expectedReleases;
          if (releasesFound < expectedReleases) {
              this.logger.warn(`Expected ${expectedReleases} releases, only found ${releasesFound}`);
-@@ -263,9 +271,20 @@
+@@ -271,9 +279,20 @@
          this.logger.info('Collecting commits since all latest releases');
          const commits = [];
          this.logger.debug(`commit search depth: ${this.commitSearchDepth}`);
@@ -199,7 +199,7 @@
              batchSize: this.commitBatchSize,
          });
          const releaseShas = new Set(Object.values(releaseShasByPath));
-@@ -274,6 +293,7 @@
+@@ -282,6 +301,7 @@
          // sha => release pull request
          const releasePullRequestsBySha = {};
          let releaseCommitsFound = 0;
@@ -207,7 +207,7 @@
          for await (const commit of commitGenerator) {
              if (releaseShas.has(commit.sha)) {
                  if (commit.pullRequest) {
-@@ -286,14 +306,17 @@
+@@ -294,14 +314,17 @@
              }
              if (this.lastReleaseSha && this.lastReleaseSha === commit.sha) {
                  this.logger.info(`Using configured lastReleaseSha ${this.lastReleaseSha} as last commit.`);
@@ -224,10 +224,10 @@
 +                historyBoundaryFound = true;
                  break;
              }
-             commits.push({
-@@ -304,16 +327,18 @@
-                 author: commit.author,
-             });
+             const collectedCommit = {
+@@ -315,16 +338,18 @@
+                 ? (0, commit_1.removePullRequestOverrides)(collectedCommit)
+                 : collectedCommit);
          }
 +        if (releaseCommitsFound < expectedShas && !historyBoundaryFound) {
 +            throw new Error(`Incomplete release history: expected ${expectedShas} release boundaries, found ${releaseCommitsFound}. Refusing a partial release proposal.`);
