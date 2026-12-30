@@ -45,6 +45,29 @@ AUDIT = load_script("audit-website-links")
 class WebsiteLinkAuditChecks(unittest.TestCase):
     """Check GitHub transport and URL classification without live network access."""
 
+    def test_repeated_links_leave_the_cached_branch_inventory_unchanged(self):
+        prefix = "repos/example/project/git/matching-refs/"
+        branches = [{"ref": "refs/heads/topic"}]
+        tags = [{"ref": "refs/tags/topic/release"}]
+
+        def gh(command, **options):
+            self.assertEqual(command[:2], ["gh", "api"])
+            refs = {prefix + "heads/topic": branches, prefix + "tags/topic": tags}
+            return subprocess.CompletedProcess(command, 0, stdout=json.dumps(refs[command[2]]))
+
+        AUDIT.github_api.cache_clear()
+        self.addCleanup(AUDIT.github_api.cache_clear)
+        with patch.object(AUDIT.subprocess, "run", side_effect=gh) as api:
+            for index in range(512):
+                name = f"page-{index}.html"
+                ref = "topic/release" if index % 2 else "topic"
+                url = AUDIT.urlsplit(f"https://github.com/example/project/blob/{ref}/{name}")
+                encoded = "topic%2Frelease" if index % 2 else "topic"
+                self.assertEqual(AUDIT.github_target(url), f"repos/example/project/contents/{name}?ref={encoded}")
+            self.assertEqual(AUDIT.github_api(prefix + "heads/topic"), branches)
+            self.assertEqual(AUDIT.github_api(prefix + "tags/topic"), tags)
+        self.assertEqual(api.call_count, 2)
+
     def test_github_json_is_decoded_as_utf8_under_a_legacy_locale(self):
         # Exercise real subprocess pipe decoding with UTF-8 mode disabled. Only
         # the external gh executable and the default locale are substituted.
