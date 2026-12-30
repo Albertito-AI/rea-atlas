@@ -253,12 +253,15 @@ export const decodeOpenStepPropertyList = (
           return dictionary;
         }
         const key = value(depth + 1, true);
+        // Reject containers and data before coercion or decoding the value.
+        if (typeof key !== "string")
+          throw new Error(`Invalid plist dictionary key of type ${typeof key}`);
         trivia();
         if (text[cursor] !== "=")
           throw new OpenStepPropertyListError("expected_equals", cursor);
         cursor += 1;
         const entry = value(depth + 1);
-        Object.defineProperty(dictionary, String(key), {
+        Object.defineProperty(dictionary, key, {
           value: entry,
           enumerable: true,
           configurable: true,
