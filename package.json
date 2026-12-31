@@ -412,7 +412,7 @@
   },
   "overrides": {
     "@electron/asar": {
-      "glob": "14.0.6",
+      "glob": "15.0.20",
       "minimatch@^10": "11.0.25"
     },
     "typed-rest-client": {
@@ -430,8 +430,8 @@
     "frida": {
       "minimatch@^10": "11.0.25"
     },
-    "glob@14.0.6": {
-      "minimatch": "11.0.25"
+    "glob@15.0.20": {
+      "minimatch": "11.0.31"
     }
   },
   "devDependencies": {

@@ -2,7 +2,7 @@ REA npm dependency inventory
 Prepared from the root package-lock.json; refresh this inventory when locked dependencies change.
 License identifiers are upstream lockfile declarations, not a legal assessment.
 Runtime includes transitive and optional platform packages; development includes build, test and website tooling.
-Locked package entries: 948; runtime: 176.
+Locked package entries: 947; runtime: 176.
 Full runtime copyright/license/NOTICE texts: npm-runtime-notices.txt.
 
 @algolia/abtesting@1.25.0 | development | MIT
@@ -2745,11 +2745,16 @@ github-from-package@0.0.0 | runtime, optional | MIT
   Package: https://www.npmjs.com/package/github-from-package/v/0.0.0
   Archive: https://registry.npmjs.org/github-from-package/-/github-from-package-0.0.0.tgz
   Integrity: sha512-SyHy3T1v2NUXn29OsWdxmK6RwHD+vkj3v8en8AOBZ1wBQ/hCAQ5bAQTD02kW4W9tUp/3Qh6J8r9EvntiyCmOOw==
-glob@14.0.6 | development | BlueOak-1.0.0
+glob@15.0.20 | development | BlueOak-1.0.0
   Lockfile path: node_modules/glob
-  Package: https://www.npmjs.com/package/glob/v/14.0.6
-  Archive: https://registry.npmjs.org/glob/-/glob-14.0.6.tgz
-  Integrity: sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw==
+  Package: https://www.npmjs.com/package/glob/v/15.0.20
+  Archive: https://registry.npmjs.org/glob/-/glob-15.0.20.tgz
+  Integrity: sha512-zbhDoU5polLwHCs+HMtGxj9JmcOtIu/hZu1nJ2l5HPpG/63m5/RN+hxbbrkQ482YYTgcOLiU0XL8tTuHACVrzQ==
+minimatch@11.0.31 | development | BlueOak-1.0.0
+  Lockfile path: node_modules/glob/node_modules/minimatch
+  Package: https://www.npmjs.com/package/minimatch/v/11.0.31
+  Archive: https://registry.npmjs.org/minimatch/-/minimatch-11.0.31.tgz
+  Integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==
 gopd@1.2.0 | runtime | MIT
   Lockfile path: node_modules/gopd
   Package: https://www.npmjs.com/package/gopd/v/1.2.0
@@ -2990,11 +2995,11 @@ js-tokens@10.0.0 | development | MIT
   Package: https://www.npmjs.com/package/js-tokens/v/10.0.0
   Archive: https://registry.npmjs.org/js-tokens/-/js-tokens-10.0.0.tgz
   Integrity: sha512-lM/UBzQmfJRo9ABXbPWemivdCW8V2G8FHaHdypQaIy523snUjog0W71ayWXTjiR+ixeMyVHN2XcpnTd/liPg/Q==
-js-yaml@4.3.2 | development | MIT
+js-yaml@4.3.3 | development | MIT
   Lockfile path: node_modules/js-yaml
-  Package: https://www.npmjs.com/package/js-yaml/v/4.3.2
-  Archive: https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.2.tgz
-  Integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==
+  Package: https://www.npmjs.com/package/js-yaml/v/4.3.3
+  Archive: https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.3.tgz
+  Integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==
 jscpd@5.0.12 | development | MIT
   Lockfile path: node_modules/jscpd
   Package: https://www.npmjs.com/package/jscpd/v/5.0.12
@@ -3195,11 +3200,6 @@ lossless-json@4.3.1 | runtime | MIT
   Package: https://www.npmjs.com/package/lossless-json/v/4.3.1
   Archive: https://registry.npmjs.org/lossless-json/-/lossless-json-4.3.1.tgz
   Integrity: sha512-SqD/Bg3ZfltBJ2Z14hJ/BihnvtV553WO4g9/ePtlp4lrnl9jF3AdIJt53A/Wkg/0Li+LMfxaBqgx1MiFZdQlpQ==
-lru-cache@11.5.3 | development | BlueOak-1.0.0
-  Lockfile path: node_modules/lru-cache
-  Package: https://www.npmjs.com/package/lru-cache/v/11.5.3
-  Archive: https://registry.npmjs.org/lru-cache/-/lru-cache-11.5.3.tgz
-  Integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==
 magic-string@1.4.3 | development | MIT
   Lockfile path: node_modules/magic-string
   Package: https://www.npmjs.com/package/magic-string/v/1.4.3
@@ -3330,11 +3330,6 @@ minimisted@2.0.1 | runtime | MIT
   Package: https://www.npmjs.com/package/minimisted/v/2.0.1
   Archive: https://registry.npmjs.org/minimisted/-/minimisted-2.0.1.tgz
   Integrity: sha512-1oPjfuLQa2caorJUM8HV8lGgWCc0qqAO1MNv/k05G4qslmsndV/5WdNZrqCiyqiz3wohia2Ij2B7w2Dr7/IyrA==
-minipass@7.1.3 | development | BlueOak-1.0.0
-  Lockfile path: node_modules/minipass
-  Package: https://www.npmjs.com/package/minipass/v/7.1.3
-  Archive: https://registry.npmjs.org/minipass/-/minipass-7.1.3.tgz
-  Integrity: sha512-tEBHqDnIoM/1rXME1zgka9g6Q2lcoCkxHLuc7ODJ5BxbP5d4c2Z5cGgtXAku59200Cx7diuHTOYfSBD8n6mm8A==
 minisearch@7.2.0 | development | MIT
   Lockfile path: node_modules/minisearch
   Package: https://www.npmjs.com/package/minisearch/v/7.2.0
@@ -3585,11 +3580,11 @@ path-parse@1.0.7 | development | MIT
   Package: https://www.npmjs.com/package/path-parse/v/1.0.7
   Archive: https://registry.npmjs.org/path-parse/-/path-parse-1.0.7.tgz
   Integrity: sha512-LDJzPVEEEPR+y48z93A0Ed0yXb8pAByGWo/k5YYdYgpY2/2EsOsksJrq7lOHxryrVOn1ejG6oAp8ahvOIQD8sw==
-path-scurry@3.0.0 | development | BlueOak-1.0.0
+path-scurry@4.1.8 | development | BlueOak-1.0.0
   Lockfile path: node_modules/path-scurry
-  Package: https://www.npmjs.com/package/path-scurry/v/3.0.0
-  Archive: https://registry.npmjs.org/path-scurry/-/path-scurry-3.0.0.tgz
-  Integrity: sha512-1pTbQqH1wIwMi/eleQ5leFTTCkzFsPcgXNjwOA8YGGW/W4/kHT3dssE7Z6NH+zuqNLOzOB0uaD61yl7cAcVhgg==
+  Package: https://www.npmjs.com/package/path-scurry/v/4.1.8
+  Archive: https://registry.npmjs.org/path-scurry/-/path-scurry-4.1.8.tgz
+  Integrity: sha512-Mv6fY5Eyc8PaF4BzBYbAWaTzpcF8nEzFF9O6hRVuiPI7TdJg5HYVtqgkilP8HbGAHpfHzI5jtlaB8GDKFMAr3Q==
 perfect-debounce@1.0.0 | development | MIT
   Lockfile path: node_modules/perfect-debounce
   Package: https://www.npmjs.com/package/perfect-debounce/v/1.0.0
